@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电子衣橱 · 应用图标</title>
+<style>
+  :root {
+    --cream: #F7F3ED;
+    --ink: #2B2622;
+    --muted: #8A7F76;
+    --coral: #D96C4F;
+    --card: #FFFFFF;
+    --border: #E8E0D6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+  .wrap { width: 100%; max-width: 760px; }
+  .eyebrow { font-size: 12px; letter-spacing: .18em; color: var(--coral); font-weight: 600; text-transform: uppercase; margin-bottom: 10px; }
+  h1 { font-size: 28px; letter-spacing: -.02em; margin-bottom: 8px; }
+  .sub { font-size: 14px; color: var(--muted); margin-bottom: 36px; line-height: 1.6; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 36px;
+  }
+  .tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .mask {
+    width: 144px;
+    height: 144px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 12px 28px rgba(90, 48, 34, .18);
+  }
+  .mask.circle { border-radius: 50%; }
+  .mask.squircle { border-radius: 34%; }
+  .mask.rounded { border-radius: 22%; }
+  .mask svg { width: 100%; height: 100%; display: block; }
+  .tile .name { font-size: 12px; color: var(--muted); }
+  .sizes { display: flex; align-items: flex-end; justify-content: center; gap: 28px; padding: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; margin-bottom: 28px; }
+  .size-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .size-item .dot { border-radius: 50%; overflow: hidden; box-shadow: 0 6px 14px rgba(90, 48, 34, .16); }
+  .size-item .dot svg { display: block; width: 100%; height: 100%; }
+  .size-item span { font-size: 11px; color: var(--muted); }
+  .note { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .note b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Wardrobe · App Icon</div>
+  <h1>电子衣橱</h1>
+  <p class="sub">珊瑚渐变底色 + 白色衣架，Android 自适应图标（Adaptive Icon），同时提供 Android 13 主题图标（Monochrome）。</p>
+
+  <div class="grid">
+    <div class="tile">
+      <div class="mask circle" data-icon></div>
+      <div class="name">圆形遮罩</div>
+    </div>
+    <div class="tile">
+      <div class="mask squircle" data-icon></div>
+      <div class="name">宋圆方形（启动器默认）</div>
+    </div>
+    <div class="tile">
+      <div class="mask rounded" data-icon></div>
+      <div class="name">圆角矩形</div>
+    </div>
+  </div>
+
+  <div class="sizes">
+    <div class="size-item"><div class="dot" style="width:96px;height:96px" data-icon></div><span>96 px</span></div>
+    <div class="size-item"><div class="dot" style="width:64px;height:64px" data-icon></div><span>64 px</span></div>
+    <div class="size-item"><div class="dot" style="width:48px;height:48px" data-icon></div><span>48 px</span></div>
+    <div class="size-item"><div class="dot" style="width:32px;height:32px" data-icon></div><span>32 px</span></div>
+  </div>
+
+  <div class="note">
+    <div>ℹ️</div>
+    <div><b>已写入工程：</b>资源位于 <code>res/drawable/ic_launcher_background.xml</code>、<code>ic_launcher_foreground.xml</code>、<code>mipmap-anydpi-v26/ic_launcher.xml</code>，重新打包即可生效。</div>
+  </div>
+</div>
+
+<template id="icon-tpl">
+  <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bg-grad" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#E4836A"/>
+        <stop offset="1" stop-color="#C2553B"/>
+      </linearGradient>
+    </defs>
+    <rect width="108" height="108" fill="url(#bg-grad)"/>
+    <g transform="translate(22.8,25.6) scale(2.6)">
+      <path fill="#FFFFFF" d="M21.6,18.2L13,11.75V9.91c1.16,-0.29 2,-1.33 2,-2.41 0,-1.66 -1.34,-3 -3,-3s-3,1.34 -3,3h2c0,-0.55 0.45,-1 1,-1s1,0.45 1,1 -0.45,1 -1,1c-0.55,0 -1,0.45 -1,1v2.25L3.4,18.2C2.61,18.79 3.03,20 4,20h16c0.97,0 1.39,-1.21 0.6,-1.8z"/>
+    </g>
+  </svg>
+</template>
+
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    el.appendChild(document.getElementById('icon-tpl').content.cloneNode(true));
+  });
+</script>
+</body>
+</html>

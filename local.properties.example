@@ -1,0 +1,8 @@
+# 本机配置模板：复制为 local.properties 并按需填写（该文件不入库）
+#
+# Android SDK 路径（Android Studio / 命令行构建必需）
+sdk.dir=/path/to/Android/sdk
+#
+# App 首次安装时的默认手机服务器地址（安装后也可在 App「统计 → 手机数据库同步」中修改）
+# 留空则 App 需手动填写服务器地址
+TROVE_API_BASE=

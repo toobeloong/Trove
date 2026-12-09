@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>电子衣橱 · 应用图标 v2</title>
+<style>
+  body { margin: 0; background: #F5F0E7; font-family: -apple-system, "PingFang SC", sans-serif; color: #27221E; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 40px 64px; }
+  h1 { font-size: 26px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.3px; }
+  .sub { color: #82776B; font-size: 14px; margin-bottom: 36px; }
+  .row { display: flex; gap: 40px; align-items: flex-end; flex-wrap: wrap; }
+  .item { text-align: center; }
+  .item .label { margin-top: 14px; font-size: 13px; color: #82776B; }
+  .icon { width: 200px; height: 200px; }
+  .icon.small { width: 56px; height: 56px; }
+  .dark { background: #2A2521; padding: 24px; border-radius: 24px; display: inline-flex; gap: 20px; align-items: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>电子衣橱 · 应用图标 v2</h1>
+  <div class="sub">细线衣架 + 柔光渐变（陶土珊瑚 #E28D75 → #B6543D）</div>
+  <div class="row" id="row"></div>
+</div>
+<script>
+const svg = (rx) => `
+<svg class="icon" viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg${rx}" x1="10" y1="0" x2="98" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E28D75"/><stop offset="1" stop-color="#B6543D"/>
+    </linearGradient>
+    <radialGradient id="glow${rx}" cx="28" cy="20" r="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    ${rx === 0 ? '' : `<clipPath id="clip${rx}"><${rx === 54 ? 'circle cx="54" cy="54" r="54"' : `rect width="108" height="108" rx="${rx}"`}/></clipPath>`}
+  </defs>
+  <g ${rx === 0 ? '' : `clip-path="url(#clip${rx})"`}>
+    <rect width="108" height="108" fill="url(#bg${rx})"/>
+    <rect width="108" height="108" fill="url(#glow${rx})"/>
+    <path d="M54,48 L54,43 C54,38.6 51.4,36 47.6,36 C43.8,36 41,38.6 41,42.4"
+          fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54,48 L30,62 L78,62 Z"
+          fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>`;
+
+const items = [
+  ['圆角方形（系统常见）', 26],
+  ['圆形遮罩', 54],
+  ['无遮罩（设计稿）', 0]
+];
+document.getElementById('row').innerHTML =
+  items.map(([label, rx]) => `<div class="item">${svg(rx)}<div class="label">${label}</div></div>`).join('') +
+  `<div class="item"><div class="dark">${svg(26).replace('class="icon"', 'class="icon small"').replace('class="icon small" viewBox', 'class="icon small" viewBox')}</div><div class="label">56px 小尺寸</div></div>`;
+</script>
+</body>
+</html>

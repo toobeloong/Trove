@@ -1,0 +1,31 @@
+# 构建产物
+*.apk
+*.aab
+build/
+app/build/
+
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+
+# 本机配置（含服务器地址、SDK 路径，可能包含密钥，严禁入库）
+local.properties
+
+# IDE / 系统
+.idea/
+*.iml
+.DS_Store
+
+# 签名文件
+*.jks
+*.keystore
+
+# 本地数据库与日志（服务器运行时产物）
+server/wardrobe.db
+server/wardrobe.db-*
+server/wardrobe_images/
+*.log
+
+# Python
+__pycache__/
+*.pyc

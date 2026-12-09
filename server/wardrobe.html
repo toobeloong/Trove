@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trove · 衣橱数据</title>
+<style>
+  :root {
+    --bg: #F5F2ED;
+    --card: #FFFFFF;
+    --ink: #171717;
+    --secondary: #8C867C;
+    --hairline: #E9E4DB;
+    --accent: #0A84FF;
+    --green: #1F9D55;
+    --orange: #C77400;
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 36px 20px 60px;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin: 10px 0 4px;
+  }
+  .title-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .sub {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--secondary);
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+  .tools input {
+    width: 120px;
+    padding: 9px 12px;
+    font-size: 13px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    outline: none;
+  }
+  .tools input:focus { border-color: var(--ink); }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--ink);
+    color: #fff;
+  }
+  .btn:active { opacity: .8; }
+  .btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--hairline); }
+  .btn.sm {
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 11px;
+  }
+  .toolbar select {
+    padding: 9px 12px;
+    font-size: 13px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    outline: none;
+    cursor: pointer;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .tools, .tabs, .toolbar, .view-toggle, footer, .eyebrow { display: none !important; }
+    .wrap { max-width: 100%; padding: 0; }
+    .stat { box-shadow: none; }
+    .table-wrap { overflow: visible; }
+    table { width: 100%; }
+    .wgrid { grid-template-columns: repeat(3, 1fr); }
+    .wcard { break-inside: avoid; }
+  }
+
+  .view-toggle {
+    display: flex;
+    gap: 2px;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 3px;
+    margin-left: auto;
+  }
+  .view-toggle button {
+    border: none;
+    background: transparent;
+    color: var(--secondary);
+    font-size: 15px;
+    line-height: 1;
+    padding: 7px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .view-toggle button.active {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .wgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+  }
+  .wcard {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .wcard-media {
+    height: 150px;
+    background: var(--hairline);
+  }
+  .wcard-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .wcard-body {
+    padding: 12px 14px 14px;
+  }
+  .wcard-name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .wcard-meta {
+    font-size: 12px;
+    color: var(--secondary);
+    margin-top: 3px;
+  }
+  .wcard-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .wcard-price {
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .icon-btn {
+    border: none;
+    background: transparent;
+    color: var(--secondary);
+    font-size: 14px;
+    padding: 5px 7px;
+    border-radius: 8px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .icon-btn:hover { background: var(--hairline); color: var(--ink); }
+  .wcard { cursor: pointer; }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(23, 23, 23, .45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 20px;
+    width: 500px;
+    max-width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 22px 24px;
+  }
+  .modal h3 {
+    font-size: 17px;
+    margin-bottom: 16px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--secondary);
+    margin-bottom: 5px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 1px solid var(--hairline);
+    border-radius: 11px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+    font-family: inherit;
+  }
+  .field textarea { resize: vertical; min-height: 64px; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field.check { display: flex; align-items: center; gap: 8px; }
+  .field.check input { width: auto; }
+  .field.check label { margin: 0; font-size: 13px; color: var(--ink); }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+    align-items: center;
+  }
+  .modal-actions .spacer { flex: 1; }
+  .btn.danger { background: #c43a3a; color: #fff; }
+  .photo-pick { display: flex; align-items: center; gap: 10px; }
+  .photo-pick img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--hairline);
+  }
+  .check-list {
+    max-height: 140px;
+    overflow-y: auto;
+    border: 1px solid var(--hairline);
+    border-radius: 11px;
+    padding: 8px 12px;
+  }
+  .check-list label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    padding: 4px 0;
+    color: var(--ink);
+  }
+  .check-list input { width: auto; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 24px 0 18px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .stat .num {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+  .stat .label {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--secondary);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 5px;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .tabs button {
+    border: none;
+    background: transparent;
+    color: var(--secondary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tabs button.active {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .panel { margin-top: 16px; }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .toolbar input[type="search"] {
+    flex: 1;
+    min-width: 180px;
+    padding: 11px 14px;
+    font-size: 14px;
+    border: 1px solid var(--hairline);
+    border-radius: 13px;
+    background: var(--card);
+    outline: none;
+  }
+  .toolbar input[type="search"]:focus { border-color: var(--ink); }
+  .toolbar select {
+    padding: 11px 12px;
+    font-size: 13px;
+    border: 1px solid var(--hairline);
+    border-radius: 13px;
+    background: var(--card);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: .5px;
+    color: var(--secondary);
+    font-weight: 600;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--hairline);
+    white-space: nowrap;
+  }
+  td {
+    padding: 13px 16px;
+    font-size: 13.5px;
+    border-bottom: 1px solid #F2EEE7;
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  .item-name { font-weight: 600; }
+  .thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--hairline, #eceae6);
+    display: block;
+  }
+  .item-meta { font-size: 11.5px; color: var(--secondary); margin-top: 3px; }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #F0EDE7;
+    color: #6B655B;
+    white-space: nowrap;
+  }
+  .pill.green { background: #E5F4EC; color: var(--green); }
+  .pill.blue { background: #E8F1FE; color: #1667C7; }
+  .pill.orange { background: #FBF0DF; color: var(--orange); }
+  .star { color: #E2A400; margin-left: 4px; }
+
+  .member-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .member-card {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: #EDEAE4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: #6B655B;
+    flex: none;
+  }
+  .member-name { font-weight: 700; font-size: 15px; }
+  .member-meta { font-size: 12px; color: var(--secondary); margin-top: 3px; }
+
+  .empty, .error, .loading {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--secondary);
+    font-size: 14px;
+  }
+  .error { color: #B42318; background: #FEF3F2; border-color: #F9D5D0; }
+
+  footer {
+    margin-top: 32px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--secondary);
+    letter-spacing: .3px;
+  }
+  @media (max-width: 720px) {
+    h1 { font-size: 32px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat .num { font-size: 26px; }
+    .tools { width: 100%; padding-bottom: 0; }
+    .tools input { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="eyebrow">Trove · Curated Wardrobe</div>
+    <div class="title-row">
+      <div>
+        <h1>衣橱数据</h1>
+        <p class="sub">可直接增删改 · 数据来自手机服务器 · <span id="stamp">尚未刷新</span></p>
+      </div>
+      <div class="tools">
+        <input id="uid" value="home" placeholder="user_id" aria-label="用户 ID">
+        <button id="refresh" class="btn">刷新</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="items" class="active">单品</button>
+    <button data-tab="outfits">穿搭</button>
+    <button data-tab="logs">穿着记录</button>
+    <button data-tab="members">家庭成员</button>
+  </nav>
+
+  <section class="panel" id="panel">
+    <div class="loading">加载中…</div>
+  </section>
+
+  <footer>手机服务器 <span id="host"></span> · 修改后 App 会在下次同步时自动拉取</footer>
+<script>document.getElementById("host").textContent = location.host;</script>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = {
+    userId: localStorage.getItem("wardrobe_web_uid") || "home",
+    tab: "items",
+    query: "",
+    category: "全部",
+    viewMode: new URLSearchParams(location.search).get("view") || localStorage.getItem("wardrobe_web_view") || "table",
+    sorts: { items: "updated", outfits: "updated", logs: "date-desc", members: "sort" },
+    loading: true,
+    error: null,
+    items: [],
+    outfits: [],
+    logs: [],
+    members: [],
+    stamp: ""
+  };
+
+  var CATEGORIES = ["全部", "上装", "下装", "外套", "裙装", "鞋履", "配饰", "其他"];
+  var ITEM_CATEGORIES = CATEGORIES.slice(1);
+  var STATUSES = ["在穿", "闲置", "收纳", "已捐"];
+  var SEASONS = ["四季", "春", "夏", "秋", "冬"];
+  var OCCASIONS = ["日常", "通勤", "约会", "运动", "旅行", "正式"];
+  var ROLES = ["爸爸", "妈妈", "儿子", "女儿", "爷爷", "奶奶", "外公", "外婆", "其他"];
+
+  function uid() {
+    return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+  }
+
+  function nowIso() {
+    return new Date().toISOString();
+  }
+
+  function postJson(url, payload) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+
+  function optionList(values, current) {
+    return values.map(function (v) {
+      return '<option value="' + esc(v) + '"' + (v === current ? " selected" : "") + ">" + esc(v) + "</option>";
+    }).join("");
+  }
+
+  function memberOptionList(current) {
+    var opts = '<option value="">未指定</option>';
+    state.members.forEach(function (m) {
+      opts += '<option value="' + esc(m.id) + '"' + (m.id === current ? " selected" : "") + ">" + esc(m.name) + "</option>";
+    });
+    return opts;
+  }
+
+  function openModal(title, bodyHtml, actionsHtml) {
+    closeModal();
+    var overlay = document.createElement("div");
+    overlay.className = "modal-overlay open";
+    overlay.id = "modal-overlay";
+    overlay.innerHTML = '<div class="modal"><h3>' + esc(title) + "</h3>" + bodyHtml + actionsHtml + "</div>";
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) closeModal();
+    });
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+
+  function closeModal() {
+    var old = document.getElementById("modal-overlay");
+    if (old) old.remove();
+  }
+
+  function modalActions(saveId, deleteId) {
+    return '<div class="modal-actions">' +
+      (deleteId ? '<button id="' + deleteId + '" class="btn danger sm">删除</button>' : "") +
+      '<span class="spacer"></span>' +
+      '<button id="modal-cancel" class="btn ghost sm">取消</button>' +
+      '<button id="' + saveId + '" class="btn sm">保存</button>' +
+      "</div>";
+  }
+
+  function bindModalBasics() {
+    var cancel = document.getElementById("modal-cancel");
+    if (cancel) cancel.addEventListener("click", closeModal);
+  }
+
+  function uploadPhoto(input, onDone) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var ext = file.type === "image/png" ? ".png" : file.type === "image/webp" ? ".webp" : ".jpg";
+    var name = uid() + ext;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var b64 = String(reader.result).split(",")[1] || "";
+      postJson("/api/wardrobe/images", { name: name, data: b64 }).then(function () {
+        onDone(name);
+      }).catch(function (err) {
+        alert("图片上传失败：" + err.message);
+      });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function confirmDelete(what) {
+    return window.confirm("确定删除" + what + "？App 和其他设备会在下次同步时一并生效。");
+  }
+
+  function editItem(item) {
+    var isNew = !item;
+    var d = item ? Object.assign({}, item) : {
+      id: uid(), user_id: state.userId, name: "", category: "上装", color: "", season: "四季",
+      brand: "", size: "", price: 0, image_path: null, notes: "", favorite: false, status: "在穿",
+      member_id: state.members.length ? state.members[0].id : null,
+      created_at: nowIso(), updated_at: nowIso(), deleted_at: null, device_id: "web"
+    };
+    var body =
+      '<div class="field"><label>名称</label><input id="f-name" value="' + esc(d.name) + '"></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>分类</label><select id="f-category">' + optionList(ITEM_CATEGORIES, d.category || "上装") + "</select></div>" +
+        '<div class="field"><label>状态</label><select id="f-status">' + optionList(STATUSES, d.status || "在穿") + "</select></div>" +
+      "</div>" +
+      '<div class="field-row">' +
+        '<div class="field"><label>品牌</label><input id="f-brand" value="' + esc(d.brand) + '"></div>' +
+        '<div class="field"><label>尺码</label><input id="f-size" value="' + esc(d.size) + '"></div>' +
+      "</div>" +
+      '<div class="field-row">' +
+        '<div class="field"><label>价格</label><input id="f-price" type="number" step="0.01" value="' + esc(d.price) + '"></div>' +
+        '<div class="field"><label>颜色</label><input id="f-color" value="' + esc(d.color) + '"></div>' +
+      "</div>" +
+      '<div class="field-row">' +
+        '<div class="field"><label>季节</label><select id="f-season">' + optionList(SEASONS, d.season || "四季") + "</select></div>" +
+        '<div class="field"><label>归属成员</label><select id="f-member">' + memberOptionList(d.member_id) + "</select></div>" +
+      "</div>" +
+      '<div class="field"><label>照片</label><div class="photo-pick">' +
+        '<img id="f-photo-preview" alt="" src="' + (d.image_path ? "/images/" + encodeURIComponent(d.image_path) : "") + '" style="' + (d.image_path ? "" : "display:none") + '">' +
+        '<input id="f-photo" type="file" accept="image/*" style="display:none">' +
+        '<button id="f-photo-btn" class="btn ghost sm" type="button">选择照片</button>' +
+        '<button id="f-photo-clear" class="btn ghost sm" type="button" style="' + (d.image_path ? "" : "display:none") + '">移除</button>' +
+      "</div></div>" +
+      '<div class="field check"><input id="f-favorite" type="checkbox"' + (d.favorite ? " checked" : "") + '><label for="f-favorite">收藏</label></div>' +
+      '<div class="field"><label>备注</label><textarea id="f-notes">' + esc(d.notes) + "</textarea></div>";
+    openModal(isNew ? "添加单品" : "编辑单品", body, modalActions("f-save", isNew ? null : "f-delete"));
+    bindModalBasics();
+    var photoName = d.image_path || null;
+    document.getElementById("f-photo-btn").addEventListener("click", function () {
+      document.getElementById("f-photo").click();
+    });
+    document.getElementById("f-photo").addEventListener("change", function (e) {
+      uploadPhoto(e.target, function (name) {
+        photoName = name;
+        var img = document.getElementById("f-photo-preview");
+        img.src = "/images/" + encodeURIComponent(name);
+        img.style.display = "";
+        document.getElementById("f-photo-clear").style.display = "";
+      });
+    });
+    document.getElementById("f-photo-clear").addEventListener("click", function () {
+      photoName = null;
+      document.getElementById("f-photo-preview").style.display = "none";
+      this.style.display = "none";
+    });
+    document.getElementById("f-save").addEventListener("click", function () {
+      var name = document.getElementById("f-name").value.trim();
+      if (!name) { alert("请填写名称"); return; }
+      d.name = name;
+      d.category = document.getElementById("f-category").value;
+      d.status = document.getElementById("f-status").value;
+      d.brand = document.getElementById("f-brand").value.trim();
+      d.size = document.getElementById("f-size").value.trim();
+      d.price = parseFloat(document.getElementById("f-price").value || "0") || 0;
+      d.color = document.getElementById("f-color").value.trim();
+      d.season = document.getElementById("f-season").value;
+      d.member_id = document.getElementById("f-member").value || null;
+      d.favorite = document.getElementById("f-favorite").checked;
+      d.notes = document.getElementById("f-notes").value.trim();
+      d.image_path = photoName;
+      d.user_id = state.userId;
+      d.device_id = "web";
+      d.updated_at = nowIso();
+      postJson("/api/wardrobe/items/upsert", [d]).then(function () {
+        closeModal();
+        load();
+      }).catch(function (err) { alert("保存失败：" + err.message); });
+    });
+    if (!isNew) {
+      document.getElementById("f-delete").addEventListener("click", function () {
+        if (!confirmDelete("「" + d.name + "」")) return;
+        postJson("/api/wardrobe/items/delete", { ids: [d.id] }).then(function () {
+          closeModal();
+          load();
+        }).catch(function (err) { alert("删除失败：" + err.message); });
+      });
+    }
+  }
+
+  function editMember(member) {
+    var isNew = !member;
+    var d = member ? Object.assign({}, member) : {
+      id: uid(), user_id: state.userId, name: "", role: "其他", sort_order: state.members.length,
+      created_at: nowIso(), updated_at: nowIso(), deleted_at: null, device_id: "web"
+    };
+    var body =
+      '<div class="field"><label>名称</label><input id="f-name" value="' + esc(d.name) + '"></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>角色</label><select id="f-role">' + optionList(ROLES, d.role || "其他") + "</select></div>" +
+        '<div class="field"><label>排序</label><input id="f-sort" type="number" value="' + esc(d.sort_order) + '"></div>' +
+      "</div>";
+    openModal(isNew ? "添加成员" : "编辑成员", body, modalActions("f-save", isNew ? null : "f-delete"));
+    bindModalBasics();
+    document.getElementById("f-save").addEventListener("click", function () {
+      var name = document.getElementById("f-name").value.trim();
+      if (!name) { alert("请填写名称"); return; }
+      d.name = name;
+      d.role = document.getElementById("f-role").value;
+      d.sort_order = parseInt(document.getElementById("f-sort").value || "0", 10) || 0;
+      d.user_id = state.userId;
+      d.device_id = "web";
+      d.updated_at = nowIso();
+      postJson("/api/wardrobe/members/upsert", [d]).then(function () {
+        closeModal();
+        load();
+      }).catch(function (err) { alert("保存失败：" + err.message); });
+    });
+    if (!isNew) {
+      document.getElementById("f-delete").addEventListener("click", function () {
+        if (!confirmDelete("成员「" + d.name + "」")) return;
+        postJson("/api/wardrobe/members/delete", { ids: [d.id] }).then(function () {
+          closeModal();
+          load();
+        }).catch(function (err) { alert("删除失败：" + err.message); });
+      });
+    }
+  }
+
+  function editOutfit(outfit) {
+    var isNew = !outfit;
+    var d = outfit ? Object.assign({}, outfit) : {
+      id: uid(), user_id: state.userId, name: "", item_ids: "", occasion: "日常", season: "四季",
+      image_path: null, notes: "", worn_count: 0, last_worn_at: null, member_id: null,
+      created_at: nowIso(), updated_at: nowIso(), deleted_at: null, device_id: "web"
+    };
+    var selected = (d.item_ids || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    var checks = state.items.map(function (item) {
+      var checked = selected.indexOf(item.id) >= 0;
+      return '<label><input type="checkbox" class="f-item-check" value="' + esc(item.id) + '"' + (checked ? " checked" : "") + ">" + esc(item.name) + "</label>";
+    }).join("") || '<div class="wcard-meta">还没有单品</div>';
+    var body =
+      '<div class="field"><label>名称</label><input id="f-name" value="' + esc(d.name) + '"></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>场合</label><select id="f-occasion">' + optionList(OCCASIONS, d.occasion || "日常") + "</select></div>" +
+        '<div class="field"><label>季节</label><select id="f-season">' + optionList(SEASONS, d.season || "四季") + "</select></div>" +
+      "</div>" +
+      '<div class="field"><label>归属成员</label><select id="f-member">' + memberOptionList(d.member_id) + "</select></div>" +
+      '<div class="field"><label>包含单品</label><div class="check-list">' + checks + "</div></div>" +
+      '<div class="field"><label>照片</label><div class="photo-pick">' +
+        '<img id="f-photo-preview" alt="" src="' + (d.image_path ? "/images/" + encodeURIComponent(d.image_path) : "") + '" style="' + (d.image_path ? "" : "display:none") + '">' +
+        '<input id="f-photo" type="file" accept="image/*" style="display:none">' +
+        '<button id="f-photo-btn" class="btn ghost sm" type="button">选择照片</button>' +
+        '<button id="f-photo-clear" class="btn ghost sm" type="button" style="' + (d.image_path ? "" : "display:none") + '">移除</button>' +
+      "</div></div>" +
+      '<div class="field"><label>备注</label><textarea id="f-notes">' + esc(d.notes) + "</textarea></div>";
+    openModal(isNew ? "添加穿搭" : "编辑穿搭", body, modalActions("f-save", isNew ? null : "f-delete"));
+    bindModalBasics();
+    var photoName = d.image_path || null;
+    document.getElementById("f-photo-btn").addEventListener("click", function () {
+      document.getElementById("f-photo").click();
+    });
+    document.getElementById("f-photo").addEventListener("change", function (e) {
+      uploadPhoto(e.target, function (name) {
+        photoName = name;
+        var img = document.getElementById("f-photo-preview");
+        img.src = "/images/" + encodeURIComponent(name);
+        img.style.display = "";
+        document.getElementById("f-photo-clear").style.display = "";
+      });
+    });
+    document.getElementById("f-photo-clear").addEventListener("click", function () {
+      photoName = null;
+      document.getElementById("f-photo-preview").style.display = "none";
+      this.style.display = "none";
+    });
+    document.getElementById("f-save").addEventListener("click", function () {
+      var name = document.getElementById("f-name").value.trim();
+      if (!name) { alert("请填写名称"); return; }
+      d.name = name;
+      d.occasion = document.getElementById("f-occasion").value;
+      d.season = document.getElementById("f-season").value;
+      d.member_id = document.getElementById("f-member").value || null;
+      d.item_ids = Array.prototype.slice.call(document.querySelectorAll(".f-item-check:checked")).map(function (cb) { return cb.value; }).join(",");
+      d.notes = document.getElementById("f-notes").value.trim();
+      d.image_path = photoName;
+      d.user_id = state.userId;
+      d.device_id = "web";
+      d.updated_at = nowIso();
+      postJson("/api/wardrobe/outfits/upsert", [d]).then(function () {
+        closeModal();
+        load();
+      }).catch(function (err) { alert("保存失败：" + err.message); });
+    });
+    if (!isNew) {
+      document.getElementById("f-delete").addEventListener("click", function () {
+        if (!confirmDelete("穿搭「" + d.name + "」")) return;
+        postJson("/api/wardrobe/outfits/delete", { ids: [d.id] }).then(function () {
+          closeModal();
+          load();
+        }).catch(function (err) { alert("删除失败：" + err.message); });
+      });
+    }
+  }
+
+  function editLog(log) {
+    var isNew = !log;
+    var d = log ? Object.assign({}, log) : {
+      id: uid(), user_id: state.userId, outfit_id: null, item_ids: "",
+      worn_on: new Date().toISOString().slice(0, 10), occasion: "", notes: "",
+      created_at: nowIso(), device_id: "web"
+    };
+    var outfitOpts = '<option value="">（不关联穿搭）</option>' + state.outfits.map(function (o) {
+      return '<option value="' + esc(o.id) + '"' + (o.id === d.outfit_id ? " selected" : "") + ">" + esc(o.name) + "</option>";
+    }).join("");
+    var body =
+      '<div class="field"><label>日期</label><input id="f-worn-on" type="date" value="' + esc((d.worn_on || "").slice(0, 10)) + '"></div>' +
+      '<div class="field"><label>穿搭</label><select id="f-outfit">' + outfitOpts + "</select></div>" +
+      '<div class="field"><label>场合</label><input id="f-occasion" value="' + esc(d.occasion) + '"></div>' +
+      '<div class="field"><label>备注</label><textarea id="f-notes">' + esc(d.notes) + "</textarea></div>";
+    openModal(isNew ? "添加穿着记录" : "编辑穿着记录", body, modalActions("f-save", isNew ? null : "f-delete"));
+    bindModalBasics();
+    document.getElementById("f-save").addEventListener("click", function () {
+      var wornOn = document.getElementById("f-worn-on").value;
+      if (!wornOn) { alert("请选择日期"); return; }
+      d.worn_on = wornOn;
+      d.outfit_id = document.getElementById("f-outfit").value || null;
+      d.occasion = document.getElementById("f-occasion").value.trim();
+      d.notes = document.getElementById("f-notes").value.trim();
+      d.user_id = state.userId;
+      d.device_id = "web";
+      postJson("/api/wardrobe/logs/upsert", [d]).then(function () {
+        closeModal();
+        load();
+      }).catch(function (err) { alert("保存失败：" + err.message); });
+    });
+    if (!isNew) {
+      document.getElementById("f-delete").addEventListener("click", function () {
+        if (!confirmDelete("这条穿着记录")) return;
+        postJson("/api/wardrobe/logs/delete", { ids: [d.id] }).then(function () {
+          closeModal();
+          load();
+        }).catch(function (err) { alert("删除失败：" + err.message); });
+      });
+    }
+  }
+
+  function openEditorFor(kind, id) {
+    if (kind === "items") {
+      editItem(id ? state.items.find(function (x) { return x.id === id; }) : null);
+    } else if (kind === "outfits") {
+      editOutfit(id ? state.outfits.find(function (x) { return x.id === id; }) : null);
+    } else if (kind === "logs") {
+      editLog(id ? state.logs.find(function (x) { return x.id === id; }) : null);
+    } else {
+      editMember(id ? state.members.find(function (x) { return x.id === id; }) : null);
+    }
+  }
+
+  function deleteFrom(kind, id, label) {
+    if (!confirmDelete(label)) return;
+    postJson("/api/wardrobe/" + kind + "/delete", { ids: [id] }).then(function () {
+      load();
+    }).catch(function (err) { alert("删除失败：" + err.message); });
+  }
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function fmtTime(value) {
+    if (!value) return "—";
+    return String(value).replace("T", " ").slice(0, 16);
+  }
+
+  function num(value) {
+    var n = Number(value);
+    return isFinite(n) ? n : 0;
+  }
+
+  function money(value) {
+    return "¥" + num(value).toLocaleString("zh-CN", { maximumFractionDigits: 0 });
+  }
+
+  function alive(rows) {
+    return rows.filter(function (row) { return !row.deleted_at; });
+  }
+
+  function memberName(id) {
+    if (!id) return "未指定";
+    for (var i = 0; i < state.members.length; i++) {
+      if (state.members[i].id === id) return state.members[i].name;
+    }
+    return "未知成员";
+  }
+
+  function statusPill(status) {
+    var cls = "";
+    if (status === "在穿") cls = " green";
+    else if (status === "收纳") cls = " blue";
+    else if (status === "已捐") cls = " orange";
+    return '<span class="pill' + cls + '">' + esc(status || "在穿") + "</span>";
+  }
+
+  function api(kind) {
+    var url = "/api/wardrobe/" + kind + "?user_id=" + encodeURIComponent(state.userId) + "&limit=2000";
+    return fetch(url, { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+
+  function load() {
+    state.loading = true;
+    state.error = null;
+    renderPanel();
+    var uid = state.userId.trim() || "home";
+    Promise.all([api("items"), api("outfits"), api("logs"), api("members")])
+      .then(function (res) {
+        state.items = alive(res[0]);
+        state.outfits = alive(res[1]);
+        state.logs = alive(res[2]);
+        state.members = alive(res[3]);
+        state.loading = false;
+        var d = new Date();
+        state.stamp = d.toLocaleString("zh-CN", { hour12: false });
+        document.getElementById("stamp").textContent = "最后刷新 " + state.stamp;
+        render();
+      })
+      .catch(function (err) {
+        state.loading = false;
+        state.error = "加载失败：" + err.message + "（检查手机服务器 /api/health 是否正常）";
+        render();
+      });
+  }
+
+  function render() {
+    renderStats();
+    renderPanel();
+  }
+
+  function renderStats() {
+    var totalValue = state.items.reduce(function (sum, item) { return sum + num(item.price); }, 0);
+    var favorites = state.items.filter(function (item) { return item.favorite; }).length;
+    var html =
+      '<div class="stat"><div class="num">' + state.items.length + '</div><div class="label">单品</div></div>' +
+      '<div class="stat"><div class="num">' + money(totalValue) + '</div><div class="label">衣橱价值</div></div>' +
+      '<div class="stat"><div class="num">' + favorites + '</div><div class="label">收藏</div></div>' +
+      '<div class="stat"><div class="num">' + state.members.length + '</div><div class="label">家庭成员</div></div>';
+    document.getElementById("stats").innerHTML = html;
+  }
+
+  function renderPanel() {
+    var panel = document.getElementById("panel");
+    if (state.loading) {
+      panel.innerHTML = '<div class="loading">加载中…</div>';
+      return;
+    }
+    if (state.error) {
+      panel.innerHTML = '<div class="error">' + esc(state.error) + "</div>";
+      return;
+    }
+    if (state.tab === "items") panel.innerHTML = itemsHtml();
+    else if (state.tab === "outfits") panel.innerHTML = outfitsHtml();
+    else if (state.tab === "logs") panel.innerHTML = logsHtml();
+    else panel.innerHTML = membersHtml();
+    bindPanelEvents();
+  }
+
+  function thumbHtml(path) {
+    if (!path) return '<div class="thumb"></div>';
+    return '<img class="thumb" loading="lazy" alt="" src="/images/' + esc(encodeURIComponent(path)) + '" onerror="this.style.opacity=0">';
+  }
+
+  function viewToggleHtml() {
+    return '<div class="view-toggle">' +
+      '<button data-view="table" title="表格视图" class="' + (state.viewMode === "table" ? "active" : "") + '">☰</button>' +
+      '<button data-view="grid" title="卡片视图" class="' + (state.viewMode === "grid" ? "active" : "") + '">▦</button>' +
+      "</div>";
+  }
+
+  var SORT_OPTIONS = {
+    items: [["updated", "最近更新"], ["price-desc", "价格高→低"], ["price-asc", "价格低→高"], ["name", "按名称"]],
+    outfits: [["updated", "最近更新"], ["worn", "穿着次数"], ["name", "按名称"]],
+    logs: [["date-desc", "日期新→旧"], ["date-asc", "日期旧→新"]],
+    members: [["sort", "默认顺序"], ["name", "按名称"]]
+  };
+
+  function sortedRows(rows, mode) {
+    var out = rows.slice();
+    if (mode === "price-desc") out.sort(function (a, b) { return num(b.price) - num(a.price); });
+    else if (mode === "price-asc") out.sort(function (a, b) { return num(a.price) - num(b.price); });
+    else if (mode === "worn") out.sort(function (a, b) { return num(b.worn_count) - num(a.worn_count); });
+    else if (mode === "name") out.sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "zh-CN"); });
+    else if (mode === "date-asc") out.sort(function (a, b) { return String(a.worn_on || "").localeCompare(String(b.worn_on || "")); });
+    else if (mode === "date-desc") out.sort(function (a, b) { return String(b.worn_on || "").localeCompare(String(a.worn_on || "")); });
+    else if (mode === "sort") out.sort(function (a, b) { return num(a.sort_order) - num(b.sort_order); });
+    else out.sort(function (a, b) { return String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")); });
+    return out;
+  }
+
+  function sortControlsHtml() {
+    var opts = SORT_OPTIONS[state.tab] || [];
+    if (!opts.length) return "";
+    var current = state.sorts[state.tab];
+    return '<select id="sort">' + opts.map(function (pair) {
+      return '<option value="' + pair[0] + '"' + (pair[0] === current ? " selected" : "") + ">" + pair[1] + "</option>";
+    }).join("") + "</select>";
+  }
+
+  function exportBtnHtml() {
+    return '<button id="export" class="btn ghost sm">导出 CSV</button>';
+  }
+
+  function printBtnHtml() {
+    return '<button id="print" class="btn ghost sm">打印</button>';
+  }
+
+  function addBtnHtml() {
+    var label = { items: "+ 添加单品", outfits: "+ 添加穿搭", logs: "+ 添加记录", members: "+ 添加成员" }[state.tab] || "+ 添加";
+    return '<button id="add-new" class="btn sm">' + label + "</button>";
+  }
+
+  function opsHtml(kind, id, label) {
+    return '<td class="ops">' +
+      '<button class="icon-btn" title="编辑" data-edit="' + esc(kind + ":" + id) + '">✎</button>' +
+      '<button class="icon-btn" title="删除" data-del="' + esc(kind + ":" + id) + '|' + esc(label) + '">🗑</button>' +
+      "</td>";
+  }
+
+  function csvEscape(value) {
+    var s = value == null ? "" : String(value);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function downloadCsv(filename, rows) {
+    var csv = "\ufeff" + rows.map(function (row) {
+      return row.map(csvEscape).join(",");
+    }).join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportCurrent() {
+    var d = new Date();
+    var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    if (state.tab === "items") {
+      var rows = sortedRows(visibleItems(), state.sorts.items).map(function (item) {
+        return [item.name, item.category, item.brand, item.color, item.season, item.size,
+          num(item.price).toFixed(2), item.status, memberName(item.member_id),
+          item.favorite ? "是" : "否", item.notes, fmtTime(item.updated_at || item.created_at)];
+      });
+      rows.unshift(["名称", "分类", "品牌", "颜色", "季节", "尺码", "价格", "状态", "归属", "收藏", "备注", "更新时间"]);
+      downloadCsv("衣橱单品-" + stamp + ".csv", rows);
+    } else if (state.tab === "outfits") {
+      var orows = sortedRows(state.outfits, state.sorts.outfits).map(function (o) {
+        var count = (o.item_ids || "").split(",").filter(function (s) { return s.trim(); }).length;
+        return [o.name, o.occasion, o.season, count, memberName(o.member_id),
+          num(o.worn_count), fmtTime(o.last_worn_at || o.updated_at), o.notes];
+      });
+      orows.unshift(["穿搭", "场合", "季节", "单品数", "归属", "穿着次数", "最近穿着 / 更新", "备注"]);
+      downloadCsv("衣橱穿搭-" + stamp + ".csv", orows);
+    } else if (state.tab === "logs") {
+      var outfitMap = {};
+      state.outfits.forEach(function (o) { outfitMap[o.id] = o.name; });
+      var lrows = sortedRows(state.logs, state.sorts.logs).map(function (log) {
+        return [log.worn_on, outfitMap[log.outfit_id] || "", log.occasion, log.notes];
+      });
+      lrows.unshift(["日期", "穿搭", "场合", "备注"]);
+      downloadCsv("穿着记录-" + stamp + ".csv", lrows);
+    } else {
+      var mrows = sortedRows(state.members, state.sorts.members).map(function (member) {
+        var count = state.items.filter(function (item) { return item.member_id === member.id; }).length;
+        return [member.name, member.role, count];
+      });
+      mrows.unshift(["名称", "角色", "单品数"]);
+      downloadCsv("家庭成员-" + stamp + ".csv", mrows);
+    }
+  }
+
+  function cardHtml(opts) {
+    var media = opts.imagePath
+      ? '<img loading="lazy" alt="" src="/images/' + esc(encodeURIComponent(opts.imagePath)) + '" onerror="this.style.opacity=0">'
+      : "";
+    var editAttr = opts.editId ? ' data-card-edit="' + esc(state.tab + ":" + opts.editId) + '"' : "";
+    return '<div class="wcard"' + editAttr + ">" +
+      '<div class="wcard-media">' + media + "</div>" +
+      '<div class="wcard-body">' +
+        '<div class="wcard-name">' + esc(opts.name) + (opts.favorite ? '<span class="star">★</span>' : "") + "</div>" +
+        (opts.meta ? '<div class="wcard-meta">' + esc(opts.meta) + "</div>" : "") +
+        '<div class="wcard-row">' + (opts.pill || "") + '<span class="wcard-price">' + (opts.price || "") + "</span></div>" +
+        (opts.foot ? '<div class="wcard-meta">' + esc(opts.foot) + "</div>" : "") +
+      "</div>" +
+    "</div>";
+  }
+
+  function visibleItems() {
+    var q = state.query.trim().toLowerCase();
+    return state.items.filter(function (item) {
+      if (state.category !== "全部" && item.category !== state.category) return false;
+      if (!q) return true;
+      var hay = [item.name, item.brand, item.color, item.notes, memberName(item.member_id)].join(" ").toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+  }
+
+  function itemsHtml() {
+    var rows = sortedRows(visibleItems(), state.sorts.items);
+
+    var toolbar =
+      '<div class="toolbar">' +
+        '<input id="search" type="search" placeholder="搜索单品、品牌、颜色、归属人…" value="' + esc(state.query) + '">' +
+        '<select id="category">' +
+          CATEGORIES.map(function (c) {
+            return '<option value="' + esc(c) + '"' + (c === state.category ? " selected" : "") + ">" + esc(c) + "</option>";
+          }).join("") +
+        "</select>" +
+        sortControlsHtml() +
+        exportBtnHtml() +
+        printBtnHtml() +
+        viewToggleHtml() +
+        addBtnHtml() +
+      "</div>";
+
+    if (!rows.length) {
+      return toolbar + '<div class="empty">' + (state.items.length ? "没有匹配的单品" : "衣橱还是空的，点击「+ 添加单品」或去 App 里添加") + "</div>";
+    }
+
+    if (state.viewMode === "grid") {
+      return toolbar + '<div class="wgrid">' + rows.map(function (item) {
+        var meta = [item.brand, item.color].filter(Boolean).join(" · ");
+        var foot = [memberName(item.member_id), item.category].filter(Boolean).join(" · ");
+        return cardHtml({
+          editId: item.id,
+          imagePath: item.image_path,
+          name: item.name,
+          favorite: item.favorite,
+          meta: meta,
+          pill: statusPill(item.status),
+          price: money(item.price),
+          foot: foot
+        });
+      }).join("") + "</div>";
+    }
+
+    var body = rows.map(function (item) {
+      var meta = [item.brand, item.color].filter(Boolean).join(" · ");
+      return "<tr>" +
+        "<td>" + thumbHtml(item.image_path) + "</td>" +
+        '<td><div class="item-name">' + esc(item.name) + (item.favorite ? '<span class="star">★</span>' : "") + "</div>" +
+        (meta ? '<div class="item-meta">' + esc(meta) + "</div>" : "") + "</td>" +
+        "<td>" + esc(item.category || "—") + "</td>" +
+        "<td>" + esc(item.size || "—") + "</td>" +
+        "<td>" + money(item.price) + "</td>" +
+        "<td>" + esc(memberName(item.member_id)) + "</td>" +
+        "<td>" + statusPill(item.status) + "</td>" +
+        '<td class="item-meta">' + esc(fmtTime(item.updated_at || item.created_at)) + "</td>" +
+        opsHtml("items", item.id, item.name) +
+      "</tr>";
+    }).join("");
+
+    return toolbar +
+      '<div class="table-wrap"><table><thead><tr>' +
+      "<th>图片</th><th>单品</th><th>分类</th><th>尺码</th><th>价格</th><th>归属</th><th>状态</th><th>更新时间</th><th></th>" +
+      "</tr></thead><tbody>" + body + "</tbody></table></div>";
+  }
+
+  function outfitsHtml() {
+    var toolbar = '<div class="toolbar">' + sortControlsHtml() + exportBtnHtml() + printBtnHtml() + viewToggleHtml() + addBtnHtml() + "</div>";
+    if (!state.outfits.length) {
+      return toolbar + '<div class="empty">还没有保存的穿搭，点击「+ 添加穿搭」试试</div>';
+    }
+    var rows = sortedRows(state.outfits, state.sorts.outfits);
+    if (state.viewMode === "grid") {
+      return toolbar + '<div class="wgrid">' + rows.map(function (outfit) {
+        var count = (outfit.item_ids || "").split(",").filter(function (s) { return s.trim(); }).length;
+        var foot = [memberName(outfit.member_id), count + " 件"].filter(Boolean).join(" · ");
+        return cardHtml({
+          editId: outfit.id,
+          imagePath: outfit.image_path,
+          name: outfit.name,
+          meta: [outfit.occasion, outfit.notes].filter(Boolean).join(" · "),
+          pill: "",
+          price: num(outfit.worn_count) + " 次",
+          foot: foot
+        });
+      }).join("") + "</div>";
+    }
+    var body = rows.map(function (outfit) {
+      var count = (outfit.item_ids || "").split(",").filter(function (s) { return s.trim(); }).length;
+      return "<tr>" +
+        "<td>" + thumbHtml(outfit.image_path) + "</td>" +
+        '<td><div class="item-name">' + esc(outfit.name) + "</div>" +
+        (outfit.notes ? '<div class="item-meta">' + esc(outfit.notes) + "</div>" : "") + "</td>" +
+        "<td>" + esc(outfit.occasion || "—") + "</td>" +
+        "<td>" + count + " 件</td>" +
+        "<td>" + esc(memberName(outfit.member_id)) + "</td>" +
+        "<td>" + num(outfit.worn_count) + " 次</td>" +
+        '<td class="item-meta">' + esc(fmtTime(outfit.last_worn_at || outfit.updated_at)) + "</td>" +
+        opsHtml("outfits", outfit.id, outfit.name) +
+      "</tr>";
+    }).join("");
+    return toolbar + '<div class="table-wrap"><table><thead><tr>' +
+      "<th>图片</th><th>穿搭</th><th>场合</th><th>单品数</th><th>归属</th><th>穿着次数</th><th>最近穿着 / 更新</th><th></th>" +
+      "</tr></thead><tbody>" + body + "</tbody></table></div>";
+  }
+
+  function logsHtml() {
+    var toolbar = '<div class="toolbar">' + sortControlsHtml() + exportBtnHtml() + printBtnHtml() + addBtnHtml() + "</div>";
+    if (!state.logs.length) {
+      return toolbar + '<div class="empty">还没有穿着记录，点击「+ 添加记录」试试</div>';
+    }
+    var outfitMap = {};
+    state.outfits.forEach(function (o) { outfitMap[o.id] = o.name; });
+    var body = sortedRows(state.logs, state.sorts.logs).map(function (log) {
+      return "<tr>" +
+        "<td>" + esc(log.worn_on || "—") + "</td>" +
+        "<td>" + esc(outfitMap[log.outfit_id] || "—") + "</td>" +
+        "<td>" + esc(log.occasion || "—") + "</td>" +
+        '<td class="item-meta">' + esc(log.notes || "—") + "</td>" +
+        opsHtml("logs", log.id, "这条记录") +
+      "</tr>";
+    }).join("");
+    return toolbar + '<div class="table-wrap"><table><thead><tr>' +
+      "<th>日期</th><th>穿搭</th><th>场合</th><th>备注</th><th></th>" +
+      "</tr></thead><tbody>" + body + "</tbody></table></div>";
+  }
+
+  function membersHtml() {
+    var toolbar = '<div class="toolbar">' + sortControlsHtml() + exportBtnHtml() + printBtnHtml() + addBtnHtml() + "</div>";
+    if (!state.members.length) {
+      return toolbar + '<div class="empty">还没有家庭成员，点击「+ 添加成员」或去 App 统计页添加</div>';
+    }
+    var cards = sortedRows(state.members, state.sorts.members).map(function (member) {
+      var count = state.items.filter(function (item) { return item.member_id === member.id; }).length;
+      var initial = (member.name || "?").slice(0, 1);
+      return '<div class="member-card">' +
+        '<div class="avatar">' + esc(initial) + "</div>" +
+        "<div>" +
+          '<div class="member-name">' + esc(member.name) + "</div>" +
+          '<div class="member-meta">' + esc(member.role || "未设置角色") + " · " + count + " 件单品</div>" +
+        "</div>" +
+        '<span class="spacer"></span>' +
+        '<button class="icon-btn" title="编辑" data-edit="' + esc("members:" + member.id) + '">✎</button>' +
+        '<button class="icon-btn" title="删除" data-del="' + esc("members:" + member.id + "|成员「" + member.name + "」") + '">🗑</button>' +
+      "</div>";
+    }).join("");
+    return toolbar + '<div class="member-grid">' + cards + "</div>";
+  }
+
+  function bindPanelEvents() {
+    var search = document.getElementById("search");
+    if (search) {
+      search.addEventListener("input", function (e) {
+        state.query = e.target.value;
+        renderPanel();
+        var again = document.getElementById("search");
+        if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+      });
+    }
+    var category = document.getElementById("category");
+    if (category) {
+      category.addEventListener("change", function (e) {
+        state.category = e.target.value;
+        renderPanel();
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".view-toggle button"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.viewMode = btn.dataset.view;
+        localStorage.setItem("wardrobe_web_view", state.viewMode);
+        renderPanel();
+      });
+    });
+    var sort = document.getElementById("sort");
+    if (sort) {
+      sort.addEventListener("change", function (e) {
+        state.sorts[state.tab] = e.target.value;
+        renderPanel();
+      });
+    }
+    var exportBtn = document.getElementById("export");
+    if (exportBtn) exportBtn.addEventListener("click", exportCurrent);
+    var printBtn = document.getElementById("print");
+    if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
+    var addBtn = document.getElementById("add-new");
+    if (addBtn) addBtn.addEventListener("click", function () { openEditorFor(state.tab, null); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var parts = btn.dataset.edit.split(":");
+        openEditorFor(parts[0], parts.slice(1).join(":"));
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-del]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var parts = btn.dataset.del.split("|");
+        var pair = parts[0].split(":");
+        deleteFrom(pair[0], pair.slice(1).join(":"), parts[1] || "这条数据");
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-card-edit]"), function (card) {
+      card.addEventListener("click", function () {
+        var parts = card.dataset.cardEdit.split(":");
+        openEditorFor(parts[0], parts.slice(1).join(":"));
+      });
+    });
+  }
+
+  document.getElementById("tabs").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-tab]");
+    if (!btn) return;
+    state.tab = btn.dataset.tab;
+    Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (b) {
+      b.classList.toggle("active", b === btn);
+    });
+    renderPanel();
+  });
+
+  document.getElementById("refresh").addEventListener("click", function () {
+    state.userId = document.getElementById("uid").value.trim() || "home";
+    localStorage.setItem("wardrobe_web_uid", state.userId);
+    load();
+  });
+
+  document.getElementById("uid").value = state.userId;
+  load();
+})();
+</script>
+</body>
+</html>
