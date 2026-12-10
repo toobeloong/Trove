@@ -6,4 +6,15 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
         <item name="android:windowBackground">#F5F5F7</item>
     </style>
+
+    <!-- 启动动画：与视频首帧（浅色卧室）一致的背景色，避免白闪/黑闪 -->
+    <style name="Theme.Wardrobe.Splash" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:windowBackground">#F2E9DF</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">#F2E9DF</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/splash_icon_blank</item>
+    </style>
 </resources>
