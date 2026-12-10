@@ -12,8 +12,16 @@ Trove 手机服务器（M6 专用）
     POST /api/wardrobe/{kind}/upsert
          body: JSON 数组，按 id 合并（INSERT ... ON CONFLICT DO UPDATE）
          -> 返回 {"upserted": N}
+    POST /api/wardrobe/{kind}/delete
+         body: {"ids": [...]}
+         -> 返回 {"deleted": N}
 
 kind 取值：items / outfits / logs / members
+
+可选访问令牌：
+    设置环境变量 TROVE_TOKEN 后，所有 /api/* 与 /images/* 请求必须携带
+    请求头 X-Trove-Token: <token>（或 Authorization: Bearer <token>），
+    否则返回 401。未设置时行为与旧版一致（无鉴权，适合纯内网使用）。
 
 启动：
     python app.py
@@ -21,6 +29,7 @@ kind 取值：items / outfits / logs / members
 """
 
 import base64
+import hmac
 import json
 import os
 import re
@@ -42,6 +51,7 @@ IMAGES_DIR = (
     or os.path.join(BASE_DIR, "wardrobe_images")
 )
 PORT = int(os.environ.get("TROVE_PORT") or os.environ.get("WARDROBE_PORT") or "8000")
+TOKEN = (os.environ.get("TROVE_TOKEN") or "").strip()
 
 # 图片文件名白名单：UUID.jpg 之类，防目录穿越
 IMAGE_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -236,6 +246,29 @@ def delete_rows(kind, ids):
 class Handler(BaseHTTPRequestHandler):
     server_version = "WardrobeServer/1.0 (M6)"
 
+    def _authorized(self):
+        """TROVE_TOKEN 未设置时一律放行；设置后校验 X-Trove-Token / Bearer"""
+        if not TOKEN:
+            return True
+        supplied = (self.headers.get("X-Trove-Token") or "").strip()
+        if not supplied:
+            auth = (self.headers.get("Authorization") or "").strip()
+            if auth.lower().startswith("bearer "):
+                supplied = auth[7:].strip()
+        return bool(supplied) and hmac.compare_digest(supplied, TOKEN)
+
+    def _require_auth(self):
+        if self._authorized():
+            return True
+        self.send_response(401)
+        body = json.dumps({"error": "unauthorized"}).encode("utf-8")
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("WWW-Authenticate", 'Bearer realm="trove"')
+        self.end_headers()
+        self.wfile.write(body)
+        return False
+
     def _send(self, code, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
@@ -255,6 +288,8 @@ class Handler(BaseHTTPRequestHandler):
         parts = [p for p in parsed.path.split("/") if p]
         qs = parse_qs(parsed.query)
         if len(parts) == 3 and parts[0] == "api" and parts[1] == "wardrobe" and parts[2] in SCHEMAS:
+            if not self._require_auth():
+                return
             user_id = qs.get("user_id", [""])[0]
             updated_after = qs.get("updated_after", [""])[0]
             limit_raw = qs.get("limit", [""])[0]
@@ -264,6 +299,8 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:  # noqa: BLE001
                 self._send(500, {"error": str(e)})
         elif len(parts) == 2 and parts[0] == "images":
+            if not self._require_auth():
+                return
             self._serve_image(parts[1])
         elif parsed.path == "/":
             self._serve_static("wardrobe.html", "text/html; charset=utf-8")
@@ -316,6 +353,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urlparse(self.path)
         parts = [p for p in parsed.path.split("/") if p]
+        if parts and parts[0] == "api":
+            if not self._require_auth():
+                return
         if len(parts) == 3 and parts[0] == "api" and parts[1] == "wardrobe" and parts[2] == "images":
             try:
                 length = int(self.headers.get("Content-Length", "0"))
@@ -380,6 +420,7 @@ def main():
     print("  Trove 服务器已启动")
     print("  监听: http://0.0.0.0:{}".format(PORT))
     print("  数据库: {}".format(DB_PATH))
+    print("  鉴权: {}".format("已启用（TROVE_TOKEN）" if TOKEN else "未启用"))
     print("  Ctrl+C 停止")
     print("=" * 50)
     try:

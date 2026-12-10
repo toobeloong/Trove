@@ -13,6 +13,7 @@ val localProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 val troveApiBase = localProps.getProperty("TROVE_API_BASE", "")
+val troveApiToken = localProps.getProperty("TROVE_API_TOKEN", "")
 
 android {
     namespace = "com.toobeloong.trove"
@@ -23,9 +24,10 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         buildConfigField("String", "TROVE_API_BASE", "\"$troveApiBase\"")
+        buildConfigField("String", "TROVE_API_TOKEN", "\"$troveApiToken\"")
     }
 
     buildTypes {

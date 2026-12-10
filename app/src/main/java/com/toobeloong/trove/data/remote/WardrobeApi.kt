@@ -6,6 +6,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -35,18 +36,24 @@ object WardrobeApi {
     @Volatile
     private var baseUrl: String = ""
 
-    /** 应用启动时调用，读取已保存或默认的服务器地址 */
+    @Volatile
+    private var apiToken: String = ""
+
+    /** 应用启动时调用，读取已保存或默认的服务器地址与访问令牌 */
     fun init(context: Context) {
         baseUrl = ApiConfig.current(context)
+        apiToken = ApiConfig.currentToken(context)
     }
 
-    /** 地址变更后调用，无需重启即可切换服务器 */
+    /** 配置变更后调用，无需重启即可切换服务器 */
     fun refresh(context: Context) {
         baseUrl = ApiConfig.current(context)
+        apiToken = ApiConfig.currentToken(context)
     }
 
     val isConfigured: Boolean get() = baseUrl.isNotBlank()
     val endpoint: String get() = baseUrl
+    val hasToken: Boolean get() = apiToken.isNotBlank()
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -64,12 +71,14 @@ object WardrobeApi {
 
     private suspend fun fetch(kind: String, userId: String, since: String?): String =
         client.get("$baseUrl/api/wardrobe/$kind") {
+            if (apiToken.isNotBlank()) header("X-Trove-Token", apiToken)
             parameter("user_id", userId)
             if (!since.isNullOrBlank()) parameter("updated_after", since)
         }.bodyAsText()
 
     private suspend fun push(kind: String, body: String): Int {
         val raw = client.post("$baseUrl/api/wardrobe/$kind/upsert") {
+            if (apiToken.isNotBlank()) header("X-Trove-Token", apiToken)
             contentType(ContentType.Application.Json)
             setBody(body)
         }.bodyAsText()
@@ -109,6 +118,7 @@ object WardrobeApi {
             put("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
         }.toString()
         val raw = client.post("$baseUrl/api/wardrobe/images") {
+            if (apiToken.isNotBlank()) header("X-Trove-Token", apiToken)
             contentType(ContentType.Application.Json)
             setBody(body)
         }.bodyAsText()
@@ -119,7 +129,9 @@ object WardrobeApi {
 
     /** 从服务器下载图片文件；服务器没有该文件时返回 null */
     suspend fun downloadImage(name: String): ByteArray? {
-        val response = client.get("$baseUrl/images/$name")
+        val response = client.get("$baseUrl/images/$name") {
+            if (apiToken.isNotBlank()) header("X-Trove-Token", apiToken)
+        }
         if (response.status != HttpStatusCode.OK) return null
         return response.bodyAsBytes()
     }

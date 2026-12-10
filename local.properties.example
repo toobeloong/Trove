@@ -6,3 +6,7 @@ sdk.dir=/path/to/Android/sdk
 # App 首次安装时的默认手机服务器地址（安装后也可在 App「统计 → 手机数据库同步」中修改）
 # 留空则 App 需手动填写服务器地址
 TROVE_API_BASE=
+#
+# 服务端访问令牌（可选）。服务端以 TROVE_TOKEN 环境变量启动时必须填写一致的值，
+# 安装后也可在 App「统计 → 手机数据库同步 → 修改」中设置
+TROVE_API_TOKEN=

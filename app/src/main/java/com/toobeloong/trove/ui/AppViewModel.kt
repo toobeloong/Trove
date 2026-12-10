@@ -238,9 +238,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     val serverAddress: String get() = WardrobeApi.endpoint
     val serverAddressIsCustom: Boolean get() = ApiConfig.isCustom(getApplication())
+    val serverTokenIsSet: Boolean get() = WardrobeApi.hasToken
 
-    fun saveServerAddress(raw: String) {
-        if (!ApiConfig.isValid(raw)) {
+    fun saveServerConfig(rawAddress: String, rawToken: String) {
+        if (!ApiConfig.isValid(rawAddress)) {
             _cloudState.value = CloudState(
                 configured = WardrobeApi.isConfigured,
                 message = "地址格式不正确，例如 http://192.168.1.100:8000",
@@ -248,13 +249,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             )
             return
         }
-        ApiConfig.save(getApplication(), raw)
+        ApiConfig.save(getApplication(), rawAddress)
+        ApiConfig.saveToken(getApplication(), rawToken)
         WardrobeApi.refresh(getApplication())
         syncNow()
     }
 
-    fun resetServerAddress() {
+    fun resetServerConfig() {
         ApiConfig.reset(getApplication())
+        ApiConfig.resetToken(getApplication())
         WardrobeApi.refresh(getApplication())
         syncNow()
     }

@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Rename artifact
+        run: cp app/build/outputs/apk/debug/Trove.apk "Trove-${GITHUB_REF_NAME}.apk"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Trove-*.apk
+          generate_release_notes: true
+          body: |
+            ## 安装说明
+
+            1. 下载下方的 `Trove-*.apk` 到 Android 手机
+            2. 允许浏览器/文件管理器「安装未知应用」
+            3. 打开 APK 完成安装（本包为开发签名构建，升级安装时请保持同一来源）
+
+            多设备同步为可选功能，需自建轻量服务器，详见 [README](https://github.com/toobeloong/Trove#服务配置)。

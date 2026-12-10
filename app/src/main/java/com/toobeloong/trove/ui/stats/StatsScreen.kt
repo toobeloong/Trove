@@ -428,6 +428,19 @@ fun StatsScreen(
                         Text("修改", fontSize = 12.sp, color = colors.accent)
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("访问令牌", fontSize = 12.sp, color = colors.secondary)
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        if (vm.serverTokenIsSet) "已设置" else "未设置（可选）",
+                        fontSize = 12.sp,
+                        color = colors.ink,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = { showAddressDialog = true }) {
+                        Text("设置", fontSize = 12.sp, color = colors.accent)
+                    }
+                }
                 cloud.message?.let { message ->
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -445,7 +458,7 @@ fun StatsScreen(
                             .padding(12.dp)
                     ) {
                         Text(
-                            "在 local.properties 中配置 TROVE_API_BASE（手机服务器地址）后即可启用。",
+                            "在 local.properties 中配置 TROVE_API_BASE（服务器地址，可选 TROVE_API_TOKEN）后即可启用。",
                             fontSize = 11.5.sp,
                             lineHeight = 17.sp,
                             color = colors.secondary
@@ -464,13 +477,14 @@ fun StatsScreen(
             if (showAddressDialog) {
                 ServerAddressDialog(
                     initial = vm.serverAddress,
-                    onSave = { address ->
+                    tokenIsSet = vm.serverTokenIsSet,
+                    onSave = { address, token ->
                         showAddressDialog = false
-                        vm.saveServerAddress(address)
+                        vm.saveServerConfig(address, token)
                     },
                     onReset = {
                         showAddressDialog = false
-                        vm.resetServerAddress()
+                        vm.resetServerConfig()
                     },
                     onDismiss = { showAddressDialog = false }
                 )
@@ -555,12 +569,14 @@ private fun MemberEditorDialog(
 @Composable
 private fun ServerAddressDialog(
     initial: String,
-    onSave: (String) -> Unit,
+    tokenIsSet: Boolean,
+    onSave: (String, String) -> Unit,
     onReset: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = AppTheme.colors
     var value by remember { mutableStateOf(initial) }
+    var token by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
@@ -569,7 +585,7 @@ private fun ServerAddressDialog(
         textContentColor = colors.secondary,
         title = {
             Text(
-                "服务器地址",
+                "服务器设置",
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -588,14 +604,28 @@ private fun ServerAddressDialog(
                     label = "API 地址",
                     placeholder = "http://192.168.1.100:8000"
                 )
+                Spacer(Modifier.height(14.dp))
+                AppTextField(
+                    value = token,
+                    onValueChange = { token = it },
+                    label = "访问令牌（可选）",
+                    placeholder = if (tokenIsSet) "已设置，留空则保持不变" else "与服务端 TROVE_TOKEN 一致"
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "服务端以 TROVE_TOKEN 环境变量启动时，这里的令牌必须与服务端一致。",
+                    fontSize = 11.5.sp,
+                    lineHeight = 16.sp,
+                    color = colors.secondary
+                )
                 Spacer(Modifier.height(6.dp))
                 TextButton(onClick = onReset) {
-                    Text("恢复默认地址", fontSize = 12.sp, color = colors.secondary)
+                    Text("恢复默认设置", fontSize = 12.sp, color = colors.secondary)
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(value) }) {
+            TextButton(onClick = { onSave(value, token) }) {
                 Text("保存并同步", color = colors.accent, fontWeight = FontWeight.Medium)
             }
         },
